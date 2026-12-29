@@ -6,7 +6,6 @@ confidence-threshold = 0.9
 allow = [
     "MIT",
     "MIT-0",
-    "0BSD",
     "Apache-2.0",
     "Apache-2.0 WITH LLVM-exception",
     "BSD-2-Clause",
@@ -14,11 +13,8 @@ allow = [
     "ISC",
     "Zlib",
     "Unicode-3.0",
-    "Unicode-DFS-2016",
-    "OFL-1.1",
     "BSL-1.0",
     "CC0-1.0",
-    "MPL-2.0",
     "CDLA-Permissive-2.0",
 ]
 
@@ -27,8 +23,9 @@ multiple-versions = "allow"
 
 [advisories]
 yanked = "warn"
-ignore = [
-    # ttf-parser is unmaintained with no successor release; it comes in only
-    # through gpui's font stack (gpui, fontdb/cosmic-text), not our code.
-    { id = "RUSTSEC-2026-0192", reason = "transitive via gpui; no safe upgrade" },
-]
+
+[sources]
+unknown-registry = "deny"
+unknown-git = "deny"
+# `plugin-manifest`, shared with the editor.
+allow-git = ["https://github.com/InteliCraft/editor"]
