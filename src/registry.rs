@@ -70,7 +70,7 @@ impl Entry {
 }
 
 /// `^[a-z0-9][a-z0-9._-]{0,63}$`
-fn is_valid_id(id: &str) -> bool {
+pub fn is_valid_id(id: &str) -> bool {
     let allowed = |c: char| c.is_ascii_lowercase() || c.is_ascii_digit() || "._-".contains(c);
     (1..=MAX_ID_LENGTH).contains(&id.len())
         && id.chars().all(allowed)

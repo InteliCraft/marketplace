@@ -22,6 +22,7 @@ use crate::{
     github::{GitHub, GitHubError},
     oidc::Claims,
     package::{self, asset_name, release_version},
+    registry,
     util::{now_rfc3339, parse_rfc3339, rfc3339, sha256_hex},
 };
 
@@ -87,15 +88,27 @@ pub async fn publish(
         ))
     })?;
     // A repository may hold several plugins; the asset's name tells which.
-    let plugin = candidates
+    // An asset named for a plugin that is not registered (yet) is refused
+    // as for a repository without plugins, so CI can say to register it.
+    let Some(plugin) = candidates
         .iter()
         .find(|plugin| asset_name(&plugin.id, version) == request.asset)
-        .ok_or_else(|| {
-            ApiError::bad_request(format!(
-                "the asset must be named {}",
+    else {
+        let named = request
+            .asset
+            .strip_suffix(&format!("-{version}.zip"))
+            .filter(|id| registry::is_valid_id(id));
+        return Err(match named {
+            Some(id) => ApiError::forbidden(
+                "not_registered",
+                format!("{id} is not a registered plugin of {}", claims.repository),
+            ),
+            None => ApiError::bad_request(format!(
+                "the asset must be named <id>-{version}.zip, such as {}",
                 asset_name(&candidates[0].id, version)
-            ))
-        })?;
+            )),
+        });
+    };
     if plugin.repo != claims.repository {
         // Same repository id, new name: the repository was renamed.
         db::set_repo(db, &plugin.id, &claims.repository).await?;

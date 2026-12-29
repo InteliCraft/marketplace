@@ -194,6 +194,23 @@ async fn a_repository_that_is_not_registered_is_refused() {
 }
 
 #[tokio::test]
+async fn an_unregistered_plugin_of_a_registered_repository_is_refused() {
+    let harness = Harness::start().await;
+    ready(&harness).await;
+    // The repository holds `hello`, registered, and `other`, not yet.
+    let other = json!({"tag": TAG, "asset": "other-1.0.0.zip"});
+    let response = publish(&harness, &token(&claims(REPO, REPO_ID, TAG)), &other).await;
+    assert_eq!(response.status(), 403);
+    let error: Value = response.json().await.unwrap();
+    assert_eq!(error["error"], "not_registered");
+    assert!(
+        error["message"].as_str().unwrap().contains("other"),
+        "{error}"
+    );
+    assert!(harness.index_plugin("other").await.is_none());
+}
+
+#[tokio::test]
 async fn a_token_for_another_ref_is_refused() {
     let harness = Harness::start().await;
     ready(&harness).await;
@@ -304,8 +321,13 @@ async fn a_bad_manifest_or_body_is_a_bad_request() {
         .await
         .unwrap();
     assert_eq!(not_json.status(), 400);
-    let other_asset = json!({"tag": TAG, "asset": "other-1.0.0.zip"});
-    assert_eq!(publish(&harness, &token, &other_asset).await.status(), 400);
+    let other_version = json!({"tag": TAG, "asset": "hello-2.0.0.zip"});
+    assert_eq!(
+        publish(&harness, &token, &other_version).await.status(),
+        400
+    );
+    let no_id = json!({"tag": TAG, "asset": "Hello.zip"});
+    assert_eq!(publish(&harness, &token, &no_id).await.status(), 400);
     assert!(harness.index_plugin("hello").await.is_none());
 }
 
