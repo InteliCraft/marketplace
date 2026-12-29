@@ -4,6 +4,7 @@
   rustPlatform,
   pkg-config,
   sqlite,
+  aws-lc,
 }:
 
 let
@@ -38,7 +39,12 @@ rustPlatform.buildRustPackage {
   # SQLite instead of its bundled copy; without these the link fails with
   # "cannot find -lsqlite3".
   nativeBuildInputs = [ pkg-config ];
-  buildInputs = [ sqlite ];
+  buildInputs = [
+    sqlite
+    # nixpkgs sets AWS_LC_SYS_USE_SYSTEM=1, so aws-lc-sys (rustls and
+    # jsonwebtoken) links this instead of building its own copy.
+    aws-lc
+  ];
 
   # The tests start servers on loopback and build TLS clients, which want
   # the system's CA certificates; the build sandbox has none. CI runs them
