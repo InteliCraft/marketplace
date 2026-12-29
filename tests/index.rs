@@ -99,7 +99,10 @@ async fn an_unrated_plugin_has_no_rating() {
     harness.seed_plugin("hello", "octo/hello", 1).await;
     harness.seed_version("hello", "1.0.0").await;
     let plugin = harness.index_plugin("hello").await.unwrap();
-    assert!(plugin.get("rating").is_none());
+    assert_eq!(
+        plugin["rating"],
+        serde_json::json!({"average": 0.0, "count": 0})
+    );
     assert_eq!(plugin["installs"], 0);
 }
 

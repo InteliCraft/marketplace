@@ -72,8 +72,9 @@ refuse a `schema` newer than they know.
 - `attested` is always `true`: nothing is published without a matching
   attestation. `provenance` is absent for a release an admin imported
   (`admin import-release`), since no CI run vouched for it.
-- `rating` is absent when nobody has rated (readers also treat
-  `"count": 0` as unrated); `average` is rounded to two decimals.
+- `rating` is always present; it is `{"average": 0, "count": 0}` when
+  nobody has rated, and readers treat a zero count as unrated. `average` is
+  rounded to two decimals.
   `installs` counts deduplicated installs (see downloads); the counts in
   the index are at most a minute behind. Schema 1 named the plugin count
   `downloads`; readers accept both.

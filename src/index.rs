@@ -182,11 +182,17 @@ fn index_plugin(
     }
 }
 
-/// The users' rating of a plugin; `None` when nobody rated it.
+/// The users' rating of a plugin; `{average: 0, count: 0}` when nobody
+/// rated it. Always present, because the website reads it unconditionally;
+/// readers treat a zero count as unrated.
 fn rating(plugin: &PluginRow) -> Option<Rating> {
-    let count = u64::try_from(plugin.rating_count)
-        .ok()
-        .filter(|count| *count > 0)?;
+    let count = u64::try_from(plugin.rating_count).unwrap_or(0);
+    if count == 0 {
+        return Some(Rating {
+            average: 0.0,
+            count: 0,
+        });
+    }
     let average = plugin.rating_sum as f64 / count as f64;
     Some(Rating {
         // Two decimals are plenty for stars and keep the index stable.

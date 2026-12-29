@@ -60,6 +60,7 @@ async fn rating_of(harness: &Harness) -> Value {
         .unwrap()
         .get("rating")
         .cloned()
+        .filter(|rating| rating["count"] != 0)
         .unwrap_or(Value::Null)
 }
 
@@ -564,7 +565,7 @@ async fn deleting_the_account_erases_the_ratings_and_is_idempotent() {
         .iter()
         .find(|plugin| plugin["id"] == "second")
         .unwrap();
-    assert!(second.get("rating").is_none());
+    assert_eq!(second["rating"], json!({"average": 0.0, "count": 0}));
     let left: Vec<(String,)> = sqlx::query_as("SELECT github_user_id FROM ratings")
         .fetch_all(&harness.state.db)
         .await
